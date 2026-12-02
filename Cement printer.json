@@ -11,7 +11,7 @@
     "bed_mesh_min": "-99999,-99999",
     "bed_mesh_probe_distance": "50,50",
     "bed_temperature_formula": "by_highest_temp",
-    "before_layer_change_gcode": "",
+    "before_layer_change_gcode": "PAUSE",
     "best_object_pos": "0.5,0.5",
     "change_extrusion_role_gcode": "",
     "change_filament_gcode": "",
@@ -24,13 +24,13 @@
     ],
     "default_print_profile": "",
     "deretraction_speed": [
-        "0"
+        "20"
     ],
     "disable_m73": "0",
     "emit_machine_limits_to_gcode": "1",
     "enable_filament_ramming": "0",
     "enable_long_retraction_when_cut": "0",
-    "enable_power_loss_recovery": "printer_configuration",
+    "enable_power_loss_recovery": "disable",
     "extra_loading_move": "-2",
     "extruder_clearance_height_to_lid": "120",
     "extruder_clearance_height_to_rod": "40",
@@ -178,11 +178,11 @@
     "preferred_orientation": "0",
     "printable_area": [
         "0x0",
-        "7400x0",
-        "7400x7200",
-        "0x7200"
+        "3600x0",
+        "3600x3600",
+        "0x3600"
     ],
-    "printable_height": "1050",
+    "printable_height": "800",
     "printer_agent": "",
     "printer_extruder_id": [
         "1"
@@ -217,25 +217,25 @@
         "All Surfaces"
     ],
     "retract_restart_extra": [
-        "0"
+        "4"
     ],
     "retract_restart_extra_toolchange": [
         "0"
     ],
     "retract_when_changing_layer": [
-        "0"
+        "1"
     ],
     "retraction_distances_when_cut": [
         "18"
     ],
     "retraction_length": [
-        "0"
+        "0.1"
     ],
     "retraction_minimum_travel": [
         "2"
     ],
     "retraction_speed": [
-        "30"
+        "5"
     ],
     "scan_first_layer": "0",
     "silent_mode": "0",
@@ -270,7 +270,7 @@
         "5"
     ],
     "z_hop_types": [
-        "Slope Lift"
+        "Normal Lift"
     ],
     "z_offset": "0"
 }

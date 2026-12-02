@@ -24,7 +24,7 @@
         "1.52"
     ],
     "filament_diameter": [
-        "19"
+        "30"
     ],
     "filament_extruder_variant": [
         "Direct Drive Standard"
@@ -33,10 +33,7 @@
         "1"
     ],
     "filament_max_volumetric_speed": [
-        "20000"
-    ],
-    "filament_notes": [
-        "flow rate is 0.001, so extruder is currently disabled."
+        "30000"
     ],
     "filament_retraction_length": [
         "0"
@@ -69,7 +66,7 @@
         "0"
     ],
     "pellet_flow_coefficient": [
-        "0.00352698"
+        "0.00141471"
     ],
     "reduce_fan_stop_start_freq": [
         "0"
