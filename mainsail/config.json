@@ -1,0 +1,19 @@
+{
+    "defaultLocale": "en",
+    "defaultMode": "dark",
+    "defaultTheme": "mainsail",
+    "hostname": null,
+    "port": null,
+    "path": null,
+    "instancesDB": "moonraker",
+    "instances": [],
+    "customPanels": [
+        {
+            "id": "bead-optimizer-panel",
+            "title": "Optimizer panel",
+            "icon": "",
+            "entryUrl": "/plugins/bead-optimizer-panel.mjs?v1",
+            "collapsible": true
+        }
+    ]
+}
