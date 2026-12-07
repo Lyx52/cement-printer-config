@@ -6,6 +6,10 @@ Sample `.tap` files from the original AMT S-6044 concrete printer workstation (S
 
 - [`kv_30mm.tap`](kv_30mm.tap) — 300×300 mm square cup (12 mm layer height, straight `G01` walls + 90° corners, continuous `S20000 M03` kept on across Z-steps).
 - [`c_1_30mm.tap`](c_1_30mm.tap) — Ø300 mm cylinder (12 mm layer height, native `G02`/`G03` incremental `I`/`J` arcs, continuous `S20000 M03`).
+- [`cement_volume.py`](cement_volume.py) — standalone stdlib script to calculate and compare cement volume (`L`), `L/m`, flow rate (`L/min`), equivalent auger RPM, and mix mass across `.tap` and Klipper `.gcode` files:
+  ```bash
+  python3 amt-reference/cement_volume.py amt-reference/kv_30mm.tap amt-reference/c_1_30mm.tap path/to/part.gcode
+  ```
 
 ## Summary of the original AMT workstation (82 `.tap` files + `PLC4x-G2.xml`)
 
