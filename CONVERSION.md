@@ -55,6 +55,8 @@ Traceability log of where every setting in `klipper/printer.cfg`, `klipper/mains
 ### `Cement Global Settings.json`
 | Setting | Value | Previous | Derivation / Why |
 |---|---|---|---|
+| `initial_layer_print_height` / `initial_layer_speed` | `17` mm / `45` mm/s | Intentional | Thicker, slower first layer for bed leveling tolerance & adhesion (`A = 448 mm²`, `Q = 20,159 mm³/s` = `5.28 rpm`, naturally matching upper-layer auger speed without hitting the `21200 mm³/s` cap). |
+| `layer_height` | `13` mm | Intentional | Upper-layer height from layer 2 onward (`A = 353.7 mm²`, `Q = 21,224 mm³/s` = `5.56 rpm` at `60 mm/s` — only ~5% above layer 1). |
 | `outer_wall_speed` / `inner_wall_speed` / infill speeds | `60` mm/s | `60` mm/s | Unified target print speed matching `printer.cfg` `max_velocity`. |
 | `inner_wall_acceleration` | `300` mm/s² | `100` mm/s² | Matched to `outer_wall_acceleration: 300` and `default_acceleration: 300` (and AMT's `300 mm/s²`). At `100 mm/s²`, inner-wall curves/corners dragged auger speed down much longer than outer walls. |
 | `max_volumetric_extrusion_rate_slope` | `0` | `5` | Disabled plastic-specific flow-slope limiting (`5 mm³/s²` is for 0.4 mm plastic nozzles, orders of magnitude too small for `21200 mm³/s` concrete). |
