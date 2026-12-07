@@ -71,7 +71,7 @@
     "machine_end_gcode": ";M104 S0 ; turn off temperature\n;G28 X0  ; home X axis\n;M84     ; disable motors\n",
     "machine_load_filament_time": "0",
     "machine_max_acceleration_e": [
-        "1200",
+        "100",
         "5000"
     ],
     "machine_max_acceleration_extruding": [
@@ -95,7 +95,7 @@
         "1000"
     ],
     "machine_max_acceleration_z": [
-        "200",
+        "60",
         "200"
     ],
     "machine_max_jerk_e": [
@@ -122,15 +122,15 @@
         "120"
     ],
     "machine_max_speed_x": [
-        "75",
+        "60",
         "200"
     ],
     "machine_max_speed_y": [
-        "75",
+        "60",
         "200"
     ],
     "machine_max_speed_z": [
-        "45",
+        "20",
         "12"
     ],
     "machine_min_extruding_rate": [
