@@ -20,7 +20,7 @@ class VolumeReport:
     layer_h_mm: float
     print_dist_m: float
     speed_mm_s: float
-    liters_per_m: float
+    mm3_per_mm: float
     flow_l_min: float
     flow_mm3_s: float
     auger_rpm: float
@@ -28,6 +28,7 @@ class VolumeReport:
     spindle_volume_l: float | None
     mass_kg: float
     print_min: float
+    features: list[tuple[str, float, float, float, float]] | None = None  # (feat, dist_m, mm3_per_mm, flow_l_min, rpm)
 
 
 def stadium_area_mm2(width_mm: float, height_mm: float) -> float:
@@ -159,7 +160,7 @@ def analyze_tap(
         layer_h_mm=layer_h,
         print_dist_m=print_dist_mm / 1000.0,
         speed_mm_s=w_speed,
-        liters_per_m=area / 1000.0,
+        mm3_per_mm=area,
         flow_l_min=flow_l_min,
         flow_mm3_s=flow_mm3_s,
         auger_rpm=auger_rpm,
@@ -181,9 +182,11 @@ def analyze_gcode(
     abs_xyz = abs_e = True
     fil_d = filament_d_mm
     cur_width = cur_height = 0.0
+    cur_feat = ""
     print_dist_mm = total_e_mm = print_time_s = 0.0
     widths: list[float] = []
     heights: list[float] = []
+    feat_acc: dict[str, list[float]] = {}  # feat -> [dist_mm, e_mm, time_s]
 
     for raw in path.read_text(encoding="utf-8", errors="replace").splitlines():
         s = raw.strip()
@@ -192,6 +195,8 @@ def analyze_gcode(
                 fil_d = float(s.split(":", 1)[1].strip())
             except ValueError:
                 pass
+        elif s.startswith(";TYPE:"):
+            cur_feat = s[6:].strip()
         elif s.startswith(";WIDTH:"):
             try:
                 cur_width = float(s[7:].strip())
@@ -242,10 +247,14 @@ def analyze_gcode(
         de = ne - e
         if "E" in params and de > 1e-6 and dxy > 1e-6:
             spd = min(f / 60.0, max_xy_mm_s) if f > 0 else max_xy_mm_s
+            dt = dxy / spd if spd > 0 else 0.0
             print_dist_mm += dxy
             total_e_mm += de
-            if spd > 0:
-                print_time_s += dxy / spd
+            print_time_s += dt
+            acc = feat_acc.setdefault(cur_feat or "Unknown", [0.0, 0.0, 0.0])
+            acc[0] += dxy
+            acc[1] += de
+            acc[2] += dt
             if cur_width > 0:
                 widths.append(cur_width)
             if cur_height > 0:
@@ -259,7 +268,15 @@ def analyze_gcode(
     flow_mm3_s = vol_mm3 / print_time_s if print_time_s > 0 else 0.0
     flow_l_min = flow_mm3_s * 60.0 / 1e6
     auger_rpm = (total_e_mm / print_time_s) / ROTATION_DISTANCE_MM * 60.0 if print_time_s > 0 else 0.0
-    liters_per_m = vol_l / (print_dist_mm / 1000.0) if print_dist_mm > 0 else 0.0
+    mm3_per_mm = vol_mm3 / print_dist_mm if print_dist_mm > 0 else 0.0
+
+    feat_rows = []
+    for fname, (fd, fe, ft) in sorted(feat_acc.items()):
+        fv = fe * a_fil
+        f_mm3_mm = fv / fd if fd > 0 else 0.0
+        f_l_min = (fv / ft) * 60.0 / 1e6 if ft > 0 else 0.0
+        f_rpm = (fe / ft) / ROTATION_DISTANCE_MM * 60.0 if ft > 0 else 0.0
+        feat_rows.append((fname, fd / 1000.0, f_mm3_mm, f_l_min, f_rpm))
 
     return VolumeReport(
         name=path.name,
@@ -268,7 +285,7 @@ def analyze_gcode(
         layer_h_mm=statistics.median(heights) if heights else 13.0,
         print_dist_m=print_dist_mm / 1000.0,
         speed_mm_s=w_speed,
-        liters_per_m=liters_per_m,
+        mm3_per_mm=mm3_per_mm,
         flow_l_min=flow_l_min,
         flow_mm3_s=flow_mm3_s,
         auger_rpm=auger_rpm,
@@ -276,13 +293,14 @@ def analyze_gcode(
         spindle_volume_l=None,
         mass_kg=vol_l * density_kg_l,
         print_min=print_time_s / 60.0,
+        features=feat_rows if len(feat_rows) > 1 else None,
     )
 
 
 def print_table(reports: list[VolumeReport], density_kg_l: float) -> None:
     hdr = (
         f"{'File':<34} {'Type':<8} {'Bead(mm)':>9} {'Dist(m)':>8} {'Spd':>6} "
-        f"{'L/m':>6} {'L/min':>6} {'RPM':>5} {'Vol(L)':>7} {'Spin(L)':>7} {'Mass(kg)':>8}"
+        f"{'mm3/mm':>7} {'L/min':>6} {'RPM':>5} {'Vol(L)':>7} {'Spin(L)':>7} {'Mass(kg)':>8}"
     )
     print(hdr)
     print("-" * len(hdr))
@@ -292,10 +310,18 @@ def print_table(reports: list[VolumeReport], density_kg_l: float) -> None:
         name = r.name if len(r.name) <= 34 else r.name[:31] + "..."
         print(
             f"{name:<34} {r.kind:<8} {bead:>9} {r.print_dist_m:>8.1f} {r.speed_mm_s:>6.1f} "
-            f"{r.liters_per_m:>6.3f} {r.flow_l_min:>6.2f} {r.auger_rpm:>5.2f} "
+            f"{r.mm3_per_mm:>7.1f} {r.flow_l_min:>6.2f} {r.auger_rpm:>5.2f} "
             f"{r.volume_l:>7.2f} {spin} {r.mass_kg:>8.1f}"
         )
-    print(f"\nNote: mass uses density={density_kg_l:.2f} kg/L; RPM assumes rotation_distance={ROTATION_DISTANCE_MM:.0f} mm.")
+        if r.features:
+            for fname, fd, f_mm3, f_lmin, f_rpm in r.features:
+                label = f"  └─ {fname}"
+                print(
+                    f"{label:<34} {'':<8} {'':>9} {fd:>8.1f} {'':>6} "
+                    f"{f_mm3:>7.1f} {f_lmin:>6.2f} {f_rpm:>5.2f}"
+                )
+    print(f"\nNote: mm3/mm = cement volume per mm of bead (= bead cross-section area in mm2; divide by 1000 for L/m).")
+    print(f"      Mass uses density={density_kg_l:.2f} kg/L; RPM assumes rotation_distance={ROTATION_DISTANCE_MM:.0f} mm.")
     print("      For .tap files, Vol(L) = path length x stadium bead area; Spin(L) includes spindle-ON Z-steps at steady rate.")
 
 
